@@ -19,9 +19,19 @@ const attestation: Attestation[] = [
 ];
 
 const contributions: Contribution[] = [
-  { repository: "Chain-Explain/Asterism", title: "Add credential verification page", kind: "pull_request", score: 42 },
+  {
+    repository: "Chain-Explain/Asterism",
+    title: "Add credential verification page",
+    kind: "pull_request",
+    score: 42,
+  },
   { repository: "Chain-Explain/Asterism", title: "Review scoring RFC", kind: "review", score: 18 },
-  { repository: "Chain-Explain/Asterism", title: "Publish v0.1 testnet build", kind: "release", score: 30 },
+  {
+    repository: "Chain-Explain/Asterism",
+    title: "Publish v0.1 testnet build",
+    kind: "release",
+    score: 30,
+  },
 ];
 
 const score = contributions.reduce((total, item) => total + item.score, 0);
@@ -30,7 +40,9 @@ export default function Page() {
   return (
     <main>
       <h1>Contributor profile</h1>
-      <p className="muted">Reputation summary built from verified attestations and merged contributions.</p>
+      <p className="muted">
+        Reputation summary built from verified attestations and merged contributions.
+      </p>
       <section className="card">
         <h2>Score</h2>
         <p>{score}</p>
