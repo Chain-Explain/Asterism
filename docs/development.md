@@ -24,7 +24,7 @@ just test
 just lint
 ```
 
-`just` with no arguments lists every recipe.
+`just` with no arguments lists every recipe. If setup fails, see [troubleshooting.md](troubleshooting.md) for common toolchain, database and CLI errors.
 
 ## Common commands
 

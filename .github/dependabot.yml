@@ -7,6 +7,10 @@ updates:
     groups:
       cargo-minor-and-patch:
         update-types: [minor, patch]
+    # Major upgrades need deliberate review; security updates still open PRs.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # pnpm workspaces are handled by the npm ecosystem.
   - package-ecosystem: npm
@@ -16,6 +20,9 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
