@@ -3,6 +3,19 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chain-Explain/Asterism"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node --check eslint.mjs",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "node --check eslint.mjs"
+  },
   "files": [
     "tsconfig.base.json",
     "eslint.mjs"
