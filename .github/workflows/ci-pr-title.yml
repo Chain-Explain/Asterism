@@ -1,0 +1,45 @@
+name: ci-pr-title
+
+on:
+  pull_request_target:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+permissions:
+  pull-requests: read
+
+jobs:
+  semantic-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            chore
+            refactor
+            test
+            ci
+            build
+            perf
+            revert
+          scopes: |
+            registry
+            credentials
+            funding
+            governance
+            indexer
+            api
+            sdk
+            ui
+            ci
+            docs
+          requireScope: false
+          subjectPattern: ^.+$
