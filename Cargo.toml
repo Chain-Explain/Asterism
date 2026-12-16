@@ -13,6 +13,9 @@ publish = false
 soroban-sdk = "25"
 asterism-types = { path = "crates/asterism-types" }
 
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
 [profile.release]
 opt-level = "z"
 overflow-checks = true
