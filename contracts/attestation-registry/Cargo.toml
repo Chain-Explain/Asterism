@@ -4,6 +4,9 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
+description = "Soroban contract that registers schemas and issues, verifies and revokes attestations."
+rust-version = "1.96.0"
+keywords = ["stellar", "soroban", "attestation", "contract"]
 
 [lib]
 crate-type = ["lib", "cdylib"]
