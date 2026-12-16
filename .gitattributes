@@ -1,0 +1,6 @@
+# Auto-detect text files and normalize line endings
+* text=auto
+
+# Lockfiles: use union merge strategy
+pnpm-lock.yaml merge=union
+Cargo.lock merge=union
