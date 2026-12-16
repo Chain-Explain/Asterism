@@ -1,0 +1,13 @@
+# Spell-check configuration for Asterism.
+[default.extend-words]
+Soroban = "Soroban"
+Stellar = "Stellar"
+testnet = "testnet"
+wasm = "wasm"
+
+[files]
+extend-exclude = [
+  "Cargo.lock",
+  "pnpm-lock.yaml",
+  "*.json",
+]
