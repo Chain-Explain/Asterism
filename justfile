@@ -23,6 +23,10 @@ lint:
     pnpm lint
     pnpm typecheck
 
+# Run the same checks CI runs, from a clean checkout
+ci: lint test
+    @echo "CI checks passed"
+
 fmt:
     cargo fmt --all
     pnpm fmt
