@@ -10,9 +10,30 @@ type Proposal = {
 };
 
 const proposals: Proposal[] = [
-  { id: 1, title: "Increase the matching pool", status: "active", forVotes: 1240, againstVotes: 310, endsIn: "2d 4h" },
-  { id: 2, title: "Fund the security review", status: "active", forVotes: 980, againstVotes: 95, endsIn: "4d 9h" },
-  { id: 3, title: "Update contribution weights", status: "queued", forVotes: 1520, againstVotes: 220, endsIn: "timelock" },
+  {
+    id: 1,
+    title: "Increase the matching pool",
+    status: "active",
+    forVotes: 1240,
+    againstVotes: 310,
+    endsIn: "2d 4h",
+  },
+  {
+    id: 2,
+    title: "Fund the security review",
+    status: "active",
+    forVotes: 980,
+    againstVotes: 95,
+    endsIn: "4d 9h",
+  },
+  {
+    id: 3,
+    title: "Update contribution weights",
+    status: "queued",
+    forVotes: 1520,
+    againstVotes: 220,
+    endsIn: "timelock",
+  },
 ];
 
 export default function Page() {
@@ -25,9 +46,12 @@ export default function Page() {
         <ul>
           {proposals.map((proposal) => (
             <li key={proposal.id}>
-              <strong>#{proposal.id} {proposal.title}</strong>
+              <strong>
+                #{proposal.id} {proposal.title}
+              </strong>
               <br />
-              {proposal.status} · {proposal.forVotes} for · {proposal.againstVotes} against · {proposal.endsIn}
+              {proposal.status} · {proposal.forVotes} for · {proposal.againstVotes} against ·{" "}
+              {proposal.endsIn}
             </li>
           ))}
         </ul>
