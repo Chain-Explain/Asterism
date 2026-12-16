@@ -42,13 +42,17 @@ fn text(value: &Value) -> Result<String, Error> {
     match value {
         Value::String(s) => Ok(s.clone()),
         Value::Number(n) => Ok(n.to_string()),
-        _ => Err(Error::InvalidRequest("round event field is not a scalar".to_string())),
+        _ => Err(Error::InvalidRequest(
+            "round event field is not a scalar".to_string(),
+        )),
     }
 }
 
 pub fn decode_round_created(topics: &[Value], data: &Value) -> Result<RoundSummary, Error> {
     if topic(topics, 0)? != ROUND_CREATED {
-        return Err(Error::InvalidRequest("event is not round_created".to_string()));
+        return Err(Error::InvalidRequest(
+            "event is not round_created".to_string(),
+        ));
     }
     Ok(RoundSummary {
         round_id: text(field(data, "round_id")?)?,
@@ -67,7 +71,9 @@ pub fn decode_contribution(
     ledger: i64,
 ) -> Result<ContributionRecord, Error> {
     if topic(topics, 0)? != CONTRIBUTION_MADE {
-        return Err(Error::InvalidRequest("event is not contribution_made".to_string()));
+        return Err(Error::InvalidRequest(
+            "event is not contribution_made".to_string(),
+        ));
     }
     Ok(ContributionRecord {
         round_id: text(field(data, "round_id")?)?,
