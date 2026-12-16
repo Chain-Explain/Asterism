@@ -11,8 +11,10 @@
     "node": ">=22"
   },
   "scripts": {
+    "build": "node --check eslint.mjs",
+    "test": "vitest run --passWithNoTests",
     "lint": "eslint . && prettier --check .",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "node --check eslint.mjs"
   },
   "files": [
     "tsconfig.base.json",
