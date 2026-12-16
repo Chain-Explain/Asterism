@@ -15,7 +15,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install toolchain (from rust-toolchain.toml)
         run: rustup show active-toolchain
-      - uses: Swatinem/rust-cache@v2
+      # Pinned to a commit (v2.9.3; the v2 tag points here).
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy
