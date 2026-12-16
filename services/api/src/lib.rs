@@ -16,6 +16,7 @@ pub mod credential;
 mod error;
 pub mod merkle;
 pub mod payload;
+pub mod rounds;
 pub mod routes;
 pub mod schema;
 pub mod verify;
