@@ -2,7 +2,11 @@
   "name": "@asterism/sdk",
   "version": "0.0.0",
   "private": true,
+  "description": "TypeScript SDK for the Asterism protocol",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
