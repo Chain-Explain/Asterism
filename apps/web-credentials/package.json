@@ -1,5 +1,6 @@
 {
   "name": "@asterism/web-credentials",
+  "description": "Web app for Asterism credentials.",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
