@@ -17,3 +17,7 @@ This folder contains the working documentation for Asterism. Start with the deve
 ## Design notes
 
 - [RFCs](rfcs/) — design proposals and accepted technical decisions.
+
+## Releases
+
+- [v0.1 release checklist](releases/v0.1.md)
