@@ -27,6 +27,19 @@ fmt:
     cargo fmt --all
     pnpm fmt
 
+# Fast local check: format check, clippy and TypeScript checks (no tests)
+check:
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets -- -D warnings
+    pnpm lint
+    pnpm typecheck
+
+# Remove local build output and generated coverage reports
+clean:
+    cargo clean
+    rm -rf coverage
+    rm -rf target/nextest
+
 contracts-build:
     stellar contract build
 
