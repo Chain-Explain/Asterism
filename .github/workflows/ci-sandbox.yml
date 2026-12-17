@@ -17,7 +17,7 @@ jobs:
         working-directory: sandbox/lab
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4
         with:
           package_json_file: sandbox/lab/package.json
       - uses: actions/setup-node@v4
