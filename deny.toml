@@ -32,6 +32,11 @@ allow = [
 [bans]
 multiple-versions = "warn"
 wildcards = "allow"
+# Soroban SDK's host/spec dependencies still use 1.x; services use 2.x.
+skip = [
+    { name = "thiserror", version = "=1.0.69" },
+    { name = "thiserror-impl", version = "=1.0.69" },
+]
 
 [sources]
 unknown-registry = "deny"
