@@ -47,3 +47,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [
 ## License
 
 [MIT](LICENSE)
+
+## Handsoff notes
+
+<!-- handsoff-issue-291 -->
+- #291: CI: add a `concurrency` group to `ci-ts.yml` to cancel superseded runs
