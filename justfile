@@ -54,9 +54,13 @@ contracts-test:
 bench:
     cargo test -p attestation-registry --test bench -- --ignored --nocapture
 
-# Build and deploy the registry to Stellar TESTNET (never mainnet); see docs/deploy-testnet.md
+# Build and deploy the registry and payouts to Stellar TESTNET (never mainnet); see docs/deploy-testnet.md
 deploy-testnet:
     scripts/deploy-testnet.sh
+
+# Run the payouts demo on Stellar TESTNET with throwaway accounts
+demo-testnet:
+    python3 scripts/demo-testnet.py
 
 # Create the local dev database on the native Postgres (starts nothing; Postgres must be running)
 db-up:
