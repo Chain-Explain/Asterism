@@ -1,6 +1,16 @@
 import base from "./packages/config/eslint.mjs";
 
 export default [
-  { ignores: ["**/dist/**", "**/target/**", "**/node_modules/**", "sandbox/**", "infra/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/target/**",
+      "**/node_modules/**",
+      "**/.next/**",
+      "**/next-env.d.ts",
+      "sandbox/**",
+      "infra/**",
+    ],
+  },
   ...base,
 ];

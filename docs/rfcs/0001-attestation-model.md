@@ -73,7 +73,7 @@ Attestation ids are also `u64` from a counter. Single vs. batch is decided as fo
 
 - Revocation sets `revoked_at` and is never a delete, so history stays verifiable.
 - Only the **issuer** may revoke, and only when the schema is `revocable`. Revoking twice is an error.
-- Batches are revoked as a whole. Revoking one leaf of a batch is out of scope for v0; an issuer who needs per-item revocation should issue single attestations. (Open question below.)
+- `revoke` on a batch revokes all of it. `revoke_leaf(caller, id, leaf_hash, proof)` revokes one member (interface version 1). It takes the leaf hash rather than the leaf, so no payload is published, and a proof, so a mistyped hash fails instead of looking like a revocation. The mark is stored under `(attestation_id, leaf_hash)`, and `verify_inclusion` returns `false` for that member.
 
 ### 6. Expiry and status
 
@@ -87,7 +87,7 @@ Expired records are not deleted; they remain readable. Archival of old records i
 
 ### 7. Events
 
-Every state change emits an event so the indexer can rebuild state from events alone: `schema_registered`, `issued`, `batch_issued`, `revoked`. Events carry ids and the commitment, not payloads.
+Every state change emits an event so the indexer can rebuild state from events alone: `schema_registered`, `issued`, `batch_issued`, `revoked`, `leaf_revoked`. Events carry ids and the commitment, not payloads.
 
 ### 8. Errors
 
@@ -95,18 +95,18 @@ A single `#[contracterror]` enum with stable numeric codes: `SchemaNotFound`, `A
 
 ## Operations (for issues 0.4 to 0.8)
 
-`register_schema`, `get_schema`, `issue`, `issue_batch`, `get`, `status`, `verify` (single), `verify_inclusion` (batch), `revoke`, `extend_ttl`.
+`register_schema`, `get_schema`, `issue`, `issue_batch`, `get`, `status`, `verify` (single), `verify_inclusion` (batch), `revoke`, `revoke_leaf`, `is_leaf_revoked`, `extend_ttl`.
 
 ## Alternatives considered
 
 - **Separate record types for single and batch.** Rejected: doubles storage layouts, events and API surface for no gain.
 - **Hash-derived ids.** Rejected for now: counters are cheaper and simpler; collisions are impossible.
-- **Per-leaf revocation inside batches.** Deferred: it needs a second keyed store (attestation id plus leaf hash) and its rent policy.
+- **Per-leaf revocation inside batches.** Deferred at first, then added for payouts, where one revoked certificate must stop paying without cancelling the cohort. Rent follows RFC 0002: the issuer pays on write. An archived mark must be restored before use, so archival cannot undo a revocation.
 - **Storing payloads on-chain.** Rejected: cost, privacy, and entry size limits.
 
 ## Open questions
 
-1. Per-leaf revocation for batches: add later as a separate `revoke_leaf` keyed by `(attestation_id, leaf_hash)`, or never?
+1. Resolved: per-leaf revocation for batches was added as `revoke_leaf` (see decision 5).
 2. Should schema creators be able to restrict issuers? Deferred to the credentials module.
 3. Counter contention under heavy concurrent issuance: check in benchmarks (issue 0.9).
 

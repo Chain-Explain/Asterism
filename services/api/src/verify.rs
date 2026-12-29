@@ -9,7 +9,7 @@ use serde::Serialize;
 
 use crate::{
     chain::{ChainReader, Commitment, OnChainAttestation},
-    merkle::{compute_root, Hash, MAX_PROOF_LEN},
+    merkle::{compute_root, hash_leaf, Hash, MAX_PROOF_LEN},
     payload::VerifyPayload,
     Error,
 };
@@ -103,7 +103,28 @@ pub async fn verify<R: ChainReader>(
         "credential does not match the on-chain commitment",
     );
 
-    Ok(checks.finish(Some(status(&attestation, now))))
+    let status = if leaf_revoked(reader, &attestation, payload).await? {
+        "revoked"
+    } else {
+        status(&attestation, now)
+    };
+    Ok(checks.finish(Some(status)))
+}
+
+/// Whether this credential was revoked on its own inside a batch.
+async fn leaf_revoked<R: ChainReader>(
+    reader: &R,
+    attestation: &OnChainAttestation,
+    payload: &VerifyPayload,
+) -> Result<bool, Error> {
+    if !matches!(attestation.commitment, Commitment::Batch(_)) {
+        return Ok(false);
+    }
+    match payload.credential.canonical_bytes() {
+        Ok(leaf) => reader.leaf_revoked(attestation.id, &hash_leaf(&leaf)).await,
+        // Not canonicalizable: the commitment check has already failed.
+        Err(_) => Ok(false),
+    }
 }
 
 fn status(attestation: &OnChainAttestation, now: u64) -> &'static str {
@@ -154,18 +175,22 @@ pub(crate) mod tests {
         payload::tests::payload,
         schema::tests::degree_schema,
     };
-    use std::collections::HashMap;
+    use std::collections::{HashMap, HashSet};
 
     /// In-memory chain state.
     #[derive(Default)]
     pub struct FakeChain {
         pub attestations: HashMap<u64, OnChainAttestation>,
         pub schemas: HashMap<u64, Hash>,
+        pub revoked_leaves: HashSet<(u64, Hash)>,
     }
 
     impl ChainReader for FakeChain {
         async fn attestation(&self, id: u64) -> Result<Option<OnChainAttestation>, Error> {
             Ok(self.attestations.get(&id).cloned())
+        }
+        async fn leaf_revoked(&self, id: u64, leaf_hash: &Hash) -> Result<bool, Error> {
+            Ok(self.revoked_leaves.contains(&(id, *leaf_hash)))
         }
         async fn schema_fields_hash(&self, schema_id: u64) -> Result<Option<Hash>, Error> {
             Ok(self.schemas.get(&schema_id).copied())
@@ -252,7 +277,7 @@ pub(crate) mod tests {
         assert_eq!(failed(&run(&c, &p, 1_000).await), vec!["commitment"]);
 
         let mut p = payload();
-        p.credential.subject = stellar_strkey::ed25519::PublicKey([8; 32]).to_string();
+        p.credential.subject = format!("{}", stellar_strkey::ed25519::PublicKey([8; 32]));
         assert!(failed(&run(&c, &p, 1_000).await).contains(&"commitment"));
     }
 
@@ -264,7 +289,7 @@ pub(crate) mod tests {
         assert!(failed(&run(&c, &p, 1_000).await).contains(&"schema_id"));
 
         let mut p = payload();
-        p.credential.schema.registry = stellar_strkey::Contract([1; 32]).to_string();
+        p.credential.schema.registry = format!("{}", stellar_strkey::Contract([1; 32]));
         assert!(failed(&run(&c, &p, 1_000).await).contains(&"registry"));
 
         let mut p = payload();
@@ -332,6 +357,19 @@ pub(crate) mod tests {
             let r = run(&chain, p, 1_000_000).await;
             assert!(r.valid, "{r:?}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_member_revoked_on_its_own_is_reported_as_revoked() {
+        let (mut chain, payloads) = batch_chain();
+        let leaf = payloads[1].credential.canonical_bytes().unwrap();
+        chain.revoked_leaves.insert((20, hash_leaf(&leaf)));
+
+        let r = run(&chain, &payloads[1], 1).await;
+        assert!(!r.valid);
+        assert_eq!(r.status, Some("revoked"));
+        assert!(run(&chain, &payloads[0], 1).await.valid);
+        assert!(run(&chain, &payloads[2], 1).await.valid);
     }
 
     #[tokio::test]

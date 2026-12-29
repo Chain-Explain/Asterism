@@ -7,3 +7,5 @@ CLAUDE.md
 contracts/*/test_snapshots/
 sandbox/
 infra/
+.next/
+next-env.d.ts

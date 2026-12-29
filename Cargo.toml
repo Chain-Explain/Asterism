@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/attestation-registry", "contracts/credentials", "crates/asterism-types", "services/api", "services/indexer"]
+members = ["contracts/attestation-registry", "contracts/credentials", "contracts/payouts", "crates/asterism-types", "services/api", "services/indexer"]
 
 [workspace.package]
 version = "0.0.0"
@@ -10,7 +10,7 @@ repository = "https://github.com/Chain-Explain/Asterism"
 publish = false
 
 [workspace.dependencies]
-soroban-sdk = "25"
+soroban-sdk = "30"
 asterism-types = { path = "crates/asterism-types" }
 
 [workspace.lints.rust]

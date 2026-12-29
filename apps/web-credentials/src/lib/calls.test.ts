@@ -26,7 +26,7 @@ test("a missing expiry becomes void", () => {
     function: "issue",
     args: { issuer, schema_id: 3, subject, data_hash: "00".repeat(32), expires_at: null },
   };
-  expect(callArgs(call)[4]?.switch().name).toBe("scvVoid");
+  expect(callArgs(call)[4]?.type).toBe("scvVoid");
 });
 
 test("issue_batch arguments", () => {

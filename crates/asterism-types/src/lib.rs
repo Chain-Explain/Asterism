@@ -7,7 +7,7 @@
 use soroban_sdk::{contracterror, contracttype, Address, BytesN, String};
 
 /// Version of the registry interface. Bump when the public contract API changes.
-pub const INTERFACE_VERSION: u32 = 0;
+pub const INTERFACE_VERSION: u32 = 1;
 
 /// Maximum schema name length in bytes.
 pub const MAX_NAME_LEN: u32 = 64;
@@ -115,8 +115,8 @@ mod tests {
     }
 
     #[test]
-    fn interface_version_starts_at_zero() {
-        assert_eq!(INTERFACE_VERSION, 0);
+    fn interface_version_includes_leaf_revocation() {
+        assert_eq!(INTERFACE_VERSION, 1);
     }
 
     #[test]

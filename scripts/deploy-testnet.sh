@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the attestation registry and deploy it to Stellar TESTNET.
+# Build the attestation registry and the payouts contract and deploy both to
+# Stellar TESTNET. The contract ids are written to deployments/testnet.json.
 # Testnet only: any other network is refused. See docs/deploy-testnet.md.
 set -euo pipefail
 
@@ -17,7 +18,7 @@ NETWORK="${STELLAR_NETWORK:-testnet}"
 RPC_URL="${STELLAR_RPC_URL:-https://soroban-testnet.stellar.org}"
 PASSPHRASE="${STELLAR_NETWORK_PASSPHRASE:-Test SDF Network ; September 2015}"
 SOURCE="${STELLAR_SOURCE_ACCOUNT:-asterism-deployer}"
-WASM="target/wasm32v1-none/release/attestation_registry.wasm"
+WASM_DIR="${CARGO_TARGET_DIR:-target}/wasm32v1-none/release"
 
 if [ "$NETWORK" != "testnet" ]; then
   echo "error: only testnet is supported (STELLAR_NETWORK=$NETWORK)" >&2
@@ -40,14 +41,34 @@ if ! stellar keys address "$SOURCE" >/dev/null 2>&1; then
   stellar keys generate "$SOURCE" --network testnet --fund
 fi
 
-echo "Building contract..." >&2
+echo "Building contracts..." >&2
 stellar contract build --package attestation-registry
+stellar contract build --package payouts
+
+# deploy <wasm name> [-- constructor args]: prints the new contract id.
+deploy() {
+  local wasm="$WASM_DIR/$1.wasm"
+  shift
+  stellar contract deploy \
+    --wasm "$wasm" \
+    --source-account "$SOURCE" \
+    --rpc-url "$RPC_URL" \
+    --network-passphrase "$PASSPHRASE" \
+    "$@"
+}
 
 echo "Deploying to testnet as '$SOURCE'..." >&2
-CONTRACT_ID="$(stellar contract deploy \
-  --wasm "$WASM" \
-  --source-account "$SOURCE" \
-  --rpc-url "$RPC_URL" \
-  --network-passphrase "$PASSPHRASE")"
+REGISTRY_ID="$(deploy attestation_registry)"
+PAYOUTS_ID="$(deploy payouts -- --registry "$REGISTRY_ID")"
 
-echo "Contract id: $CONTRACT_ID"
+mkdir -p deployments
+cat >deployments/testnet.json <<JSON
+{
+  "network": "testnet",
+  "registry": "$REGISTRY_ID",
+  "payouts": "$PAYOUTS_ID"
+}
+JSON
+
+echo "Registry contract id: $REGISTRY_ID"
+echo "Payouts contract id:  $PAYOUTS_ID"

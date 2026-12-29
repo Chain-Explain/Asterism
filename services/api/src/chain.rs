@@ -1,7 +1,7 @@
 //! Reading registry state from the indexer's Postgres tables.
 //!
 //! The registry emits `schema_registered`, `issued`, `batch_issued` and
-//! `revoked` events (see `contracts/attestation-registry/src/lib.rs`). The
+//! `revoked` events, and `leaf_revoked` for one member of a batch (see `contracts/attestation-registry/src/lib.rs`). The
 //! indexer stores them decoded with `xdrFormat: "json"`, so a map value looks
 //! like `{"map":[{"key":{"symbol":"commitment"},"val":{"bytes":"<hex>"}}]}`,
 //! a `u64` is `{"u64":"<decimal string>"}`, an address is `{"address":"G..."}`
@@ -41,6 +41,13 @@ pub trait ChainReader: Send + Sync + 'static {
         &self,
         id: u64,
     ) -> impl Future<Output = Result<Option<OnChainAttestation>, Error>> + Send;
+
+    /// Whether one member of batch `id` was revoked on its own.
+    fn leaf_revoked(
+        &self,
+        id: u64,
+        leaf_hash: &Hash,
+    ) -> impl Future<Output = Result<bool, Error>> + Send;
 
     fn schema_fields_hash(
         &self,
@@ -89,6 +96,20 @@ impl ChainReader for PgChainReader {
             .ok_or_else(|| Error::Chain(format!("could not decode the issuance event for {id}")))?;
         attestation.revoked = self.find_event("revoked", id).await?.is_some();
         Ok(Some(attestation))
+    }
+
+    async fn leaf_revoked(&self, id: u64, leaf_hash: &Hash) -> Result<bool, Error> {
+        let (found,) = sqlx::query_as::<_, (bool,)>(
+            "SELECT EXISTS (SELECT 1 FROM events
+             WHERE contract_id = $1 AND topics->0->>'symbol' = 'leaf_revoked'
+               AND topics->1->>'u64' = $2 AND topics->2->>'bytes' = $3)",
+        )
+        .bind(&self.registry_id)
+        .bind(id.to_string())
+        .bind(hex::encode(leaf_hash))
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(found)
     }
 
     async fn schema_fields_hash(&self, schema_id: u64) -> Result<Option<Hash>, Error> {

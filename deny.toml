@@ -8,7 +8,13 @@ targets = []
 # Known vulnerabilities fail the check. Unmaintained and yanked crates warn.
 yanked = "warn"
 unmaintained = "workspace"
-ignore = []
+# Both come from soroban-env-host, which only the contract tests run. They are
+# not in the contract WASM, the API or the indexer. No compatible fix exists
+# yet; remove each entry once soroban-env-host moves to a fixed version.
+ignore = [
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 via soroban-env-host, tests only" },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4 via soroban-env-host, tests only" },
+]
 
 [licenses]
 confidence-threshold = 0.8

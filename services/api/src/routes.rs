@@ -230,7 +230,7 @@ async fn issue_batch<R: ChainReader>(
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub enum VerifyRequest {
-    Payload { payload: VerifyPayload },
+    Payload { payload: Box<VerifyPayload> },
     Link { link: String },
 }
 
@@ -245,7 +245,7 @@ async fn verify_credential<R: ChainReader>(
     Json(req): Json<VerifyRequest>,
 ) -> Result<Json<VerifyResult>, Error> {
     let payload = match req {
-        VerifyRequest::Payload { payload } => payload,
+        VerifyRequest::Payload { payload } => *payload,
         VerifyRequest::Link { link } => VerifyPayload::from_link(&link)?,
     };
     let result = verify(&state.reader, &state.registry_id, &payload, unix_now()).await?;

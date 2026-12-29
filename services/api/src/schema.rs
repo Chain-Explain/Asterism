@@ -315,8 +315,8 @@ pub(crate) mod tests {
 
     #[test]
     fn addresses_need_a_valid_checksum() {
-        let g = stellar_strkey::ed25519::PublicKey([7; 32]).to_string();
-        let c = stellar_strkey::Contract([9; 32]).to_string();
+        let g = format!("{}", stellar_strkey::ed25519::PublicKey([7; 32]));
+        let c = format!("{}", stellar_strkey::Contract([9; 32]));
         assert!(is_address(&g));
         assert!(is_address(&c));
         assert!(!is_address("GABC"));

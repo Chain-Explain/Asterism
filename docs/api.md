@@ -98,7 +98,7 @@ Returns `ok`.
 
 ## Where chain data comes from
 
-The registry emits `schema_registered` (with `fields_hash`), `issued` and `batch_issued` (with the commitment or root and `expires_at`) and `revoked` events. The indexer stores them decoded, and the API reads that table. Verification therefore reflects what the indexer has ingested: an attestation issued moments ago may not be visible until the indexer catches up.
+The registry emits `schema_registered` (with `fields_hash`), `issued` and `batch_issued` (with the commitment or root and `expires_at`) `revoked`, and `leaf_revoked` (one member of a batch) events. The indexer stores them decoded, and the API reads that table. Verification therefore reflects what the indexer has ingested: an attestation issued moments ago may not be visible until the indexer catches up.
 
 ## Not covered
 

@@ -5,6 +5,8 @@ target/
 node_modules/
 dist/
 .next/
+next-env.d.ts
+*.tsbuildinfo
 # Env and secrets
 .env
 .env.*
