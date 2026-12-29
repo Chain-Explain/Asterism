@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           files=$(gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
           [ -z "$files" ] && exit 0
-          if ! echo "$files" | grep -q '^sandbox/'; then
+          if ! grep -q '^sandbox/' <<<"$files"; then
             exit 0   # not a sandbox PR
           fi
           allowed='^sandbox/lab/(src/tasks/[0-9]{3}-[a-z0-9-]+\.ts|test/[0-9]{3}-[a-z0-9-]+\.test\.ts)$'
