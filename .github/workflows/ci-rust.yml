@@ -12,6 +12,21 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      # The indexer's integration tests need a database.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: asterism
+          POSTGRES_DB: asterism
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U asterism"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - name: Install toolchain (from rust-toolchain.toml)
@@ -26,6 +41,8 @@ jobs:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --workspace --no-deps
       - name: Test
+        env:
+          DATABASE_URL: postgres://asterism@localhost:5432/asterism
         run: cargo test --workspace
       # soroban-sdk 30 refuses to build a contract without a matching stellar-cli.
       - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
