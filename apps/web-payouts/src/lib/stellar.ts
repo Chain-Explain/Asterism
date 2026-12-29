@@ -13,6 +13,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { TESTNET_PASSPHRASE, USDC, config } from "./config";
 import { explainContractError } from "./errors";
+import { TransactionFailed, retryFailed } from "./retry";
 import type { Signer } from "./signer";
 
 const server = () => new rpc.Server(config.rpcUrl);
@@ -60,7 +61,7 @@ async function submit<T>(signer: Signer, prepared: Transaction): Promise<Sent<T>
     );
   }
   if (result.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
-    throw new Error(`Transaction ${sent.hash} failed. Nothing was changed.`);
+    throw new TransactionFailed(`Transaction ${sent.hash} failed. Nothing was changed.`);
   }
   const value = result.returnValue ? (scValToNative(result.returnValue) as T) : (undefined as T);
   return { value, hash: sent.hash };
@@ -77,7 +78,7 @@ async function accountOf(address: string): Promise<Account> {
   }
 }
 
-/** Simulates, signs and sends a contract call, then waits for the result. */
+/** Simulates, signs and sends a contract call, then waits for the result. A retry asks to sign again. */
 export async function invoke<T>(
   signer: Signer,
   contractId: string,
@@ -85,12 +86,14 @@ export async function invoke<T>(
   args: xdr.ScVal[],
 ): Promise<Sent<T>> {
   const call = new Contract(contractId).call(method, ...args);
-  const transaction = build(await accountOf(signer.address), [call]);
-  const simulated = await server().simulateTransaction(transaction);
-  if (rpc.Api.isSimulationError(simulated)) {
-    throw new Error(explainContractError(contractId, simulated.error));
-  }
-  return submit<T>(signer, rpc.assembleTransaction(transaction, simulated).build());
+  return retryFailed(async () => {
+    const transaction = build(await accountOf(signer.address), [call]);
+    const simulated = await server().simulateTransaction(transaction);
+    if (rpc.Api.isSimulationError(simulated)) {
+      throw new Error(explainContractError(contractId, simulated.error));
+    }
+    return submit<T>(signer, rpc.assembleTransaction(transaction, simulated).build());
+  });
 }
 
 /** Buys test USDC with test XLM on the testnet exchange, adding the trustline if needed. */

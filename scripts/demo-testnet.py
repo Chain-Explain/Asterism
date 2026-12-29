@@ -12,6 +12,7 @@ that is deleted at the end. Every line marked "tx" is a real transaction.
 
 import hashlib
 import json
+import random
 import re
 import subprocess
 import sys
@@ -47,8 +48,17 @@ def stellar(*args):
 
 
 def invoke(contract, source, function, *args, send="yes"):
-    return stellar("contract", "invoke", "--id", contract, "--source-account", source,
-                   *NET, "--send", send, "--", function, *args)
+    # Ids are given out in order, so someone else creating at the same moment can
+    # make a transaction fail ("trapped"). It changed nothing: prepare it again
+    # after a random wait, so the same two do not clash twice.
+    for left in (4, 3, 2, 1, 0):
+        try:
+            return stellar("contract", "invoke", "--id", contract, "--source-account", source,
+                           *NET, "--send", send, "--", function, *args)
+        except Failed as e:
+            if left == 0 or "trapped" not in str(e).lower():
+                raise
+            time.sleep(random.uniform(0, 8))
 
 
 def read(contract, function, *args):
