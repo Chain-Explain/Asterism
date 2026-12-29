@@ -14,12 +14,12 @@ This runs `contracts/attestation-registry/tests/bench.rs` in the Soroban test en
 
 Per-transaction limits as recorded in the Stellar docs when RFC 0002 was written ([Fees, resource limits, metering](https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering)):
 
-| Resource                   | Limit                           |
-| -------------------------- | ------------------------------- |
-| CPU instructions           | 400,000,000                     |
-| Memory                     | 40 MiB                          |
-| Footprint entries          | 400 (200 disk-read, 200 write)  |
-| Serialized entry size      | 64 KiB (key max 250 bytes)      |
+| Resource              | Limit                          |
+| --------------------- | ------------------------------ |
+| CPU instructions      | 400,000,000                    |
+| Memory                | 40 MiB                         |
+| Footprint entries     | 400 (200 disk-read, 200 write) |
+| Serialized entry size | 64 KiB (key max 250 bytes)     |
 
 Validators can change these. Confirm the current values before relying on them:
 
@@ -31,14 +31,14 @@ stellar network settings --network testnet
 
 Derived from the storage layout in `contracts/attestation-registry/src/lib.rs` (reads, writes include the contract instance and its counters). These are counted from the code, not measured.
 
-| Operation                                  | Persistent reads | Persistent writes | Instance writes |
-| ------------------------------------------ | ---------------- | ----------------- | --------------- |
-| `register_schema`                          | 0                | 1                 | 1 (counter)     |
-| `get_schema`, `get`, `status`, `verify`    | 1                | 0                 | 0               |
-| `issue`, `issue_batch`                     | 1 (schema)       | 1                 | 1 (counter)     |
-| `revoke`                                   | 2 (attestation, schema) | 1          | 0               |
-| `verify_inclusion`                         | 1                | 0                 | 0               |
-| `extend_ttl`                               | 1 (existence)    | 0 (TTL bump only) | 0               |
+| Operation                               | Persistent reads        | Persistent writes | Instance writes |
+| --------------------------------------- | ----------------------- | ----------------- | --------------- |
+| `register_schema`                       | 0                       | 1                 | 1 (counter)     |
+| `get_schema`, `get`, `status`, `verify` | 1                       | 0                 | 0               |
+| `issue`, `issue_batch`                  | 1 (schema)              | 1                 | 1 (counter)     |
+| `revoke`                                | 2 (attestation, schema) | 1                 | 0               |
+| `verify_inclusion`                      | 1                       | 0                 | 0               |
+| `extend_ttl`                            | 1 (existence)           | 0 (TTL bump only) | 0               |
 
 All are far below the 200 / 200 entry limits.
 

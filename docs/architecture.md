@@ -17,7 +17,7 @@ Issuers/Apps --> contracts (Soroban) --> events --> indexer (Rust) --> Postgres 
 | Indexer   | `services/indexer`      | Reads registry events from the Stellar RPC and persists them in Postgres. The RPC keeps only a limited window of events, so this is the permanent record. | Ingestion, resume and backfill implemented                                           |
 | API       | `services/api`          | Prepares credential issuance and verifies credentials from indexed data (see [api.md](api.md)).                                                           | Issuance and verification endpoints (Phase 1)                                        |
 | SDK       | `packages/sdk`          | TypeScript client for apps.                                                                                                                               | Scaffold only                                                                        |
-| Web apps  | `apps/`                 | Next.js frontends per module and the docs site.                                                                                                           | Placeholders                                                                         |
+| Web apps  | `apps/`                 | Next.js frontends per module and the docs site.                                                                                                           | `web-credentials` and `web-payouts` implemented; the rest are placeholders           |
 
 On-chain, the registry stores only commitments (hashes), never payloads. The data model is in [RFC 0001](rfcs/0001-attestation-model.md); storage lifetime is in [RFC 0002](rfcs/0002-state-archival-and-ttl.md).
 
