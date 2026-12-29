@@ -15,13 +15,15 @@ Scholarships, bootcamps and NGOs pay stipends from lists: someone collects accou
 You need Node 22.12 or later and [pnpm](https://pnpm.io/installation). There is no wallet, server, database or API key to set up: the app talks directly to contracts already running on Stellar testnet.
 
 ```bash
-git clone https://github.com/Chain-Explain/Asterism.git
+git clone --depth 1 https://github.com/Chain-Explain/Asterism.git
 cd Asterism
 pnpm install
 pnpm demo
 ```
 
-Open <http://localhost:3000>, then:
+`--depth 1` matters: old build output in the history makes a full clone about 650 MB.
+
+Open the address it prints (<http://localhost:3000>, or the next free port), then:
 
 1. Choose **Pay a class**, **Use a test account**, then **Get 50 test USDC**.
 2. **Open a programme** and **Add funds**.

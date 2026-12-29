@@ -15,7 +15,7 @@ Build and test Asterism from a clean clone. Everything runs on testnet or locall
 ## First run
 
 ```bash
-git clone https://github.com/Chain-Explain/Asterism.git
+git clone --depth 1 https://github.com/Chain-Explain/Asterism.git   # the full history is about 650 MB
 cd Asterism
 cp .env.example .env     # optional; never commit .env
 just setup               # shows the active Rust toolchain and runs `pnpm install`
