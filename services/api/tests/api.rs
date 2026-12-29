@@ -27,22 +27,25 @@ impl ChainReader for FakeChain {
     async fn attestation(&self, id: u64) -> Result<Option<OnChainAttestation>, Error> {
         Ok(self.attestations.get(&id).cloned())
     }
+    async fn leaf_revoked(&self, _id: u64, _leaf_hash: &Hash) -> Result<bool, Error> {
+        Ok(false)
+    }
     async fn schema_fields_hash(&self, schema_id: u64) -> Result<Option<Hash>, Error> {
         Ok(self.schemas.get(&schema_id).copied())
     }
 }
 
 fn registry_id() -> String {
-    stellar_strkey::Contract([9; 32]).to_string()
+    format!("{}", stellar_strkey::Contract([9; 32]))
 }
 fn credentials_id() -> String {
-    stellar_strkey::Contract([10; 32]).to_string()
+    format!("{}", stellar_strkey::Contract([10; 32]))
 }
 fn issuer() -> String {
-    stellar_strkey::ed25519::PublicKey([6; 32]).to_string()
+    format!("{}", stellar_strkey::ed25519::PublicKey([6; 32]))
 }
 fn holder(n: u8) -> String {
-    stellar_strkey::ed25519::PublicKey([n; 32]).to_string()
+    format!("{}", stellar_strkey::ed25519::PublicKey([n; 32]))
 }
 
 fn schema() -> Value {

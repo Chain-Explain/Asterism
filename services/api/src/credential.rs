@@ -93,11 +93,11 @@ pub(crate) mod tests {
     use serde_json::json;
 
     pub fn registry_id() -> String {
-        stellar_strkey::Contract([9; 32]).to_string()
+        format!("{}", stellar_strkey::Contract([9; 32]))
     }
 
     pub fn holder() -> String {
-        stellar_strkey::ed25519::PublicKey([7; 32]).to_string()
+        format!("{}", stellar_strkey::ed25519::PublicKey([7; 32]))
     }
 
     pub fn record() -> CredentialRecord {
@@ -150,7 +150,7 @@ pub(crate) mod tests {
         assert_ne!(base.commitment().unwrap(), other_salt.commitment().unwrap());
 
         let mut other_subject = record();
-        other_subject.subject = stellar_strkey::ed25519::PublicKey([8; 32]).to_string();
+        other_subject.subject = format!("{}", stellar_strkey::ed25519::PublicKey([8; 32]));
         assert_ne!(
             base.commitment().unwrap(),
             other_subject.commitment().unwrap()

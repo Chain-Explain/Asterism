@@ -11,13 +11,14 @@
 //! | `AttestationCount`     | Instance   | `u64`         | `issue`, `issue_batch`    |
 //! | `Schema(SchemaId)`     | Persistent | `Schema`      | `register_schema`         |
 //! | `Attestation(AttId)`   | Persistent | `Attestation` | `issue`, `issue_batch`, `revoke` |
+//! | `RevokedLeaf(AttId, leaf hash)` | Persistent | `u64` (revocation time) | `revoke_leaf` |
 //!
 //! Ids come from the two counters, start at 1 and are never reused. Schemas
 //! are immutable. Attestations change only when `revoked_at` is set. Every
 //! write extends the instance TTL and the TTL of the entry it creates or
 //! changes to `DEFAULT_TTL_LEDGERS`.
 //!
-//! Events: `schema_registered`, `issued`, `batch_issued`, `revoked`. Issuance events carry
+//! Events: `schema_registered`, `issued`, `batch_issued`, `revoked`, `leaf_revoked`. Issuance events carry
 //! `expires_at` and `schema_registered` carries `fields_hash`, so the API can verify
 //! credentials from the indexed events alone.
 //!
@@ -29,6 +30,10 @@
 //! when the remaining TTL is below `TTL_THRESHOLD`, and always to exactly
 //! `DEFAULT_TTL_LEDGERS`, so a TTL is never shortened and never pushed past
 //! that bound.
+//!
+//! `RevokedLeaf` entries can be archived like any other. That is safe: the
+//! ledger never reports an archived entry as absent. A transaction that needs
+//! it must restore it first, so a revoked leaf cannot become valid again.
 
 mod merkle;
 
@@ -61,6 +66,7 @@ enum DataKey {
     AttestationCount,
     Schema(SchemaId),
     Attestation(AttestationId),
+    RevokedLeaf(AttestationId, BytesN<32>),
 }
 
 #[contractevent]
@@ -96,6 +102,16 @@ pub struct BatchIssued {
 pub struct Revoked {
     #[topic]
     pub id: AttestationId,
+    pub issuer: Address,
+}
+
+/// One member of a batch was revoked; the rest of the batch is unaffected.
+#[contractevent]
+pub struct LeafRevoked {
+    #[topic]
+    pub id: AttestationId,
+    #[topic]
+    pub leaf_hash: BytesN<32>,
     pub issuer: Address,
 }
 
@@ -253,6 +269,57 @@ impl AttestationRegistry {
         Ok(())
     }
 
+    /// Revokes one member of a batch and leaves the other members valid.
+    ///
+    /// `leaf_hash` is `SHA-256(0x00 || leaf_bytes)`, so the issuer does not
+    /// publish the member's data. `proof` must lead to the batch root, which
+    /// stops a mistyped hash from looking like a successful revocation. Same
+    /// rules as `revoke`: issuer only, revocable schemas only, once only.
+    pub fn revoke_leaf(
+        env: Env,
+        caller: Address,
+        id: AttestationId,
+        leaf_hash: BytesN<32>,
+        proof: Vec<BytesN<32>>,
+    ) -> Result<(), Error> {
+        caller.require_auth();
+        if proof.len() > MAX_PROOF_LEN {
+            return Err(Error::ProofTooLong);
+        }
+        let attestation = load_attestation(&env, id)?;
+        if caller != attestation.issuer {
+            return Err(Error::NotIssuer);
+        }
+        if !load_schema(&env, attestation.schema_id)?.revocable {
+            return Err(Error::NotRevocable);
+        }
+        check_root(
+            &attestation,
+            merkle::fold_proof(&env, leaf_hash.clone(), &proof),
+        )?;
+        let key = DataKey::RevokedLeaf(id, leaf_hash.clone());
+        if attestation.revoked_at.is_some() || env.storage().persistent().has(&key) {
+            return Err(Error::AlreadyRevoked);
+        }
+
+        save_persistent(&env, &key, &env.ledger().timestamp());
+        LeafRevoked {
+            id,
+            leaf_hash,
+            issuer: caller,
+        }
+        .publish(&env);
+        Ok(())
+    }
+
+    /// True if this member of batch `id` was revoked individually. A batch
+    /// revoked as a whole is reported by `status`, not here.
+    pub fn is_leaf_revoked(env: Env, id: AttestationId, leaf_hash: BytesN<32>) -> bool {
+        env.storage()
+            .persistent()
+            .has(&DataKey::RevokedLeaf(id, leaf_hash))
+    }
+
     /// Keeps a schema or attestation alive by extending its TTL to
     /// `DEFAULT_TTL_LEDGERS` if less than `TTL_THRESHOLD` ledgers remain.
     /// Permissionless; fails with the matching not-found error if the record
@@ -285,7 +352,8 @@ impl AttestationRegistry {
     /// (sibling hashes from leaf to root).
     ///
     /// Returns `Ok(true)` for a member of a currently valid batch, `Ok(false)`
-    /// if the batch is expired or revoked, `Err(InvalidProof)` if the proof does
+    /// if the batch is expired or revoked or this member was revoked with
+    /// `revoke_leaf`, `Err(InvalidProof)` if the proof does
     /// not lead to the stored root (or the record is not a batch) and
     /// `Err(ProofTooLong)` if the proof exceeds `MAX_PROOF_LEN` levels.
     pub fn verify_inclusion(
@@ -298,13 +366,23 @@ impl AttestationRegistry {
             return Err(Error::ProofTooLong);
         }
         let attestation = load_attestation(&env, id)?;
-        let Commitment::Batch(root) = &attestation.commitment else {
-            return Err(Error::InvalidProof);
-        };
-        if merkle::compute_root(&env, &leaf, &proof) != *root {
-            return Err(Error::InvalidProof);
-        }
-        Ok(attestation.status(env.ledger().timestamp()) == Status::Valid)
+        let leaf_hash = merkle::hash_leaf(&env, &leaf);
+        check_root(
+            &attestation,
+            merkle::fold_proof(&env, leaf_hash.clone(), &proof),
+        )?;
+        Ok(
+            attestation.status(env.ledger().timestamp()) == Status::Valid
+                && !Self::is_leaf_revoked(env, id, leaf_hash),
+        )
+    }
+}
+
+/// `InvalidProof` unless the attestation is a batch with this root.
+fn check_root(attestation: &Attestation, root: BytesN<32>) -> Result<(), Error> {
+    match &attestation.commitment {
+        Commitment::Batch(expected) if *expected == root => Ok(()),
+        _ => Err(Error::InvalidProof),
     }
 }
 

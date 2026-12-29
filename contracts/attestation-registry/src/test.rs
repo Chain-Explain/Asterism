@@ -1,7 +1,10 @@
 use super::*;
 use crate::merkle::{hash_leaf, hash_node};
 use soroban_sdk::{
-    testutils::{Address as _, Ledger},
+    testutils::{
+        storage::{Instance as _, Persistent as _},
+        Address as _, Ledger,
+    },
     vec, Bytes, Env, String,
 };
 
@@ -667,4 +670,124 @@ fn extend_instance_ttl_restores_the_default_below_the_threshold() {
     assert!(instance_ttl(&s) < TTL_THRESHOLD);
     s.client.extend_instance_ttl();
     assert_eq!(instance_ttl(&s), DEFAULT_TTL_LEDGERS);
+}
+
+// revoke_leaf
+
+struct Batch<'a> {
+    s: Setup<'a>,
+    t: Tree,
+    id: AttestationId,
+}
+
+fn batch<'a>(revocable: bool) -> Batch<'a> {
+    let s = setup();
+    let schema = register(&s, revocable);
+    let t = tree(&s.env);
+    let id = s.client.issue_batch(&s.issuer, &schema, &t.root, &None);
+    Batch { s, t, id }
+}
+
+#[test]
+fn revoking_one_leaf_leaves_the_others_valid() {
+    let Batch { s, t, id } = batch(true);
+    let revoked = hash_leaf(&s.env, &t.leaves[1]);
+    s.client.revoke_leaf(&s.issuer, &id, &revoked, &t.proofs[1]);
+
+    assert!(s.client.is_leaf_revoked(&id, &revoked));
+    for i in 0..4 {
+        assert_eq!(
+            s.client.verify_inclusion(&id, &t.leaves[i], &t.proofs[i]),
+            i != 1
+        );
+    }
+    assert_eq!(s.client.status(&id), Status::Valid);
+}
+
+#[test]
+fn leaf_revocation_is_scoped_to_one_batch() {
+    let Batch { s, t, id } = batch(true);
+    let other = s.client.issue_batch(&s.issuer, &1, &t.root, &None);
+    let leaf = hash_leaf(&s.env, &t.leaves[0]);
+    s.client.revoke_leaf(&s.issuer, &id, &leaf, &t.proofs[0]);
+    assert!(s
+        .client
+        .verify_inclusion(&other, &t.leaves[0], &t.proofs[0]));
+}
+
+#[test]
+fn revoke_leaf_rejects_bad_calls() {
+    let Batch { s, t, id } = batch(true);
+    let leaf = hash_leaf(&s.env, &t.leaves[0]);
+    let call = |who: &Address, id: u64, leaf: &BytesN<32>, proof: &Vec<BytesN<32>>| {
+        s.client.try_revoke_leaf(who, &id, leaf, proof)
+    };
+    assert_eq!(
+        call(&s.subject, id, &leaf, &t.proofs[0]),
+        Err(Ok(Error::NotIssuer))
+    );
+    assert_eq!(
+        call(&s.issuer, 99, &leaf, &t.proofs[0]),
+        Err(Ok(Error::AttestationNotFound))
+    );
+    // A mistyped hash must not look like a successful revocation.
+    assert_eq!(
+        call(&s.issuer, id, &hash(&s.env, 5), &t.proofs[0]),
+        Err(Ok(Error::InvalidProof))
+    );
+    let mut long = Vec::new(&s.env);
+    for _ in 0..=MAX_PROOF_LEN {
+        long.push_back(hash(&s.env, 0));
+    }
+    assert_eq!(
+        call(&s.issuer, id, &leaf, &long),
+        Err(Ok(Error::ProofTooLong))
+    );
+    s.client.revoke_leaf(&s.issuer, &id, &leaf, &t.proofs[0]);
+    assert_eq!(
+        call(&s.issuer, id, &leaf, &t.proofs[0]),
+        Err(Ok(Error::AlreadyRevoked))
+    );
+}
+
+#[test]
+fn revoke_leaf_needs_a_live_revocable_batch() {
+    let Batch { s, t, id } = batch(false);
+    let leaf = hash_leaf(&s.env, &t.leaves[0]);
+    assert_eq!(
+        s.client
+            .try_revoke_leaf(&s.issuer, &id, &leaf, &t.proofs[0]),
+        Err(Ok(Error::NotRevocable))
+    );
+
+    let Batch { s, t, id } = batch(true);
+    let leaf = hash_leaf(&s.env, &t.leaves[0]);
+    s.client.revoke(&s.issuer, &id);
+    assert_eq!(
+        s.client
+            .try_revoke_leaf(&s.issuer, &id, &leaf, &t.proofs[0]),
+        Err(Ok(Error::AlreadyRevoked))
+    );
+
+    // Single attestations have no leaves.
+    let single = s
+        .client
+        .issue(&s.issuer, &1, &s.subject, &hash(&s.env, 2), &None);
+    assert_eq!(
+        s.client
+            .try_revoke_leaf(&s.issuer, &single, &leaf, &Vec::new(&s.env)),
+        Err(Ok(Error::InvalidProof))
+    );
+}
+
+#[test]
+fn revoke_leaf_requires_issuer_auth() {
+    let Batch { s, t, id } = batch(true);
+    let leaf = hash_leaf(&s.env, &t.leaves[0]);
+    s.env.set_auths(&[]);
+    assert!(s
+        .client
+        .try_revoke_leaf(&s.issuer, &id, &leaf, &t.proofs[0])
+        .is_err());
+    assert!(!s.client.is_leaf_revoked(&id, &leaf));
 }

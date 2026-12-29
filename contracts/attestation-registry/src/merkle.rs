@@ -26,10 +26,10 @@ pub fn hash_node(env: &Env, a: &BytesN<32>, b: &BytesN<32>) -> BytesN<32> {
     env.crypto().sha256(&data).to_bytes()
 }
 
-/// Folds `proof` over the hash of `leaf` and returns the resulting root.
+/// Folds `proof` over an already hashed leaf and returns the resulting root.
 /// The loop is bounded by the caller via `MAX_PROOF_LEN`.
-pub fn compute_root(env: &Env, leaf: &Bytes, proof: &Vec<BytesN<32>>) -> BytesN<32> {
-    let mut node = hash_leaf(env, leaf);
+pub fn fold_proof(env: &Env, leaf_hash: BytesN<32>, proof: &Vec<BytesN<32>>) -> BytesN<32> {
+    let mut node = leaf_hash;
     for sibling in proof.iter() {
         node = hash_node(env, &node, &sibling);
     }
