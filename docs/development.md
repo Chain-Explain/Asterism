@@ -28,17 +28,18 @@ just lint
 
 ## Common commands
 
-| Command               | What it does                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| `just setup`          | Shows the pinned Rust toolchain and installs Node dependencies.                                  |
-| `just build`          | Builds the contracts (`stellar contract build`), the Rust workspace and the TS packages.         |
-| `just test`           | Runs `cargo test --workspace` and the TypeScript tests.                                          |
-| `just lint`           | `cargo fmt --check`, `cargo clippy -D warnings`, ESLint, Prettier and type checks.               |
-| `just fmt`            | Formats Rust and TypeScript.                                                                     |
-| `just db-up`          | Creates the local `asterism` database (Postgres must already be running).                        |
-| `just db-down`        | Drops the local `asterism` database.                                                             |
-| `just bench`          | Prints per-operation contract resource usage (see [benchmarks.md](benchmarks.md)).               |
-| `just deploy-testnet` | Builds and deploys the registry to Stellar testnet (see [deploy-testnet.md](deploy-testnet.md)). |
+| Command               | What it does                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `just setup`          | Shows the pinned Rust toolchain and installs Node dependencies.                                              |
+| `just build`          | Builds the contracts (`stellar contract build`), the Rust workspace and the TS packages.                     |
+| `just test`           | Runs `cargo test --workspace` and the TypeScript tests.                                                      |
+| `just lint`           | `cargo fmt --check`, `cargo clippy -D warnings`, ESLint, Prettier and type checks.                           |
+| `just fmt`            | Formats Rust and TypeScript.                                                                                 |
+| `just db-up`          | Creates the local `asterism` database (Postgres must already be running).                                    |
+| `just db-down`        | Drops the local `asterism` database.                                                                         |
+| `just bench`          | Prints per-operation contract resource usage (see [benchmarks.md](benchmarks.md)).                           |
+| `just demo-testnet`   | Runs the payouts story on testnet with throwaway accounts.                                                   |
+| `just deploy-testnet` | Builds and deploys the registry and payouts to Stellar testnet (see [deploy-testnet.md](deploy-testnet.md)). |
 
 ## Database and the indexer
 

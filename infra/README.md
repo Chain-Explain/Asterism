@@ -4,6 +4,8 @@ Maintainer tooling that lives away from the main project. Nothing here ships wit
 
 ## `watch/sandbox_watch.py`
 
+The sandbox itself has been removed; this script remains for reviewing its past activity.
+
 Reads GitHub activity on issues labelled `sandbox` and writes a report of contributors who tripped one or more signals. Signals are prompts for a human to look, **not proof of bad behaviour**. Review the linked activity before acting on anyone.
 
 Signals:

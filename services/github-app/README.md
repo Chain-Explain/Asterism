@@ -1,5 +1,7 @@
 # github-app
 
+> **Not started.** This folder is a placeholder; the text below describes the plan.
+
 GitHub App that links GitHub activity to on-chain Asterism identities.
 
 Belongs to Phase 2 of the Asterism roadmap; see [ROADMAP.md](../../ROADMAP.md).

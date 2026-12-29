@@ -1,5 +1,7 @@
 # vote-relayer
 
+> **Not started.** This folder is a placeholder; the text below describes the plan.
+
 Service that relays governance votes to the Stellar network.
 
 Belongs to Phase 4 of the Asterism roadmap; see [ROADMAP.md](../../ROADMAP.md).

@@ -1,5 +1,7 @@
 # docs
 
+> **Not started.** This folder is a placeholder; the text below describes the plan.
+
 Documentation site for the Asterism protocol.
 
 Belongs to Phase 0 of the Asterism roadmap; see [ROADMAP.md](../../ROADMAP.md).
