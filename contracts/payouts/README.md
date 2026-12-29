@@ -25,6 +25,7 @@ A certificate that pays its holder. A sponsor funds a program, a training organi
 - **The issuer is trusted.** It decides who is paid and how much, up to the program balance.
 - **Revocation is not retroactive.** It stops future claims; money already paid is not taken back.
 - **First come, first served.** The contract cannot see the size of a batch, so it does not check that a program is funded for everyone in it.
+- **Simultaneous creation can clash.** Programmes and batches are numbered in order, so two created in the same ledger can target the same number and the later transaction fails without changing anything. Clients should prepare it again, as the web app and demo script do.
 - **Claims are public.** The recipient, amount and certificate hash are visible on chain. Keep personal data in the off-chain certificate, and include a random salt so its hash cannot be guessed.
 
 Depends only on the attestation registry ([RFC 0001](../../docs/rfcs/0001-attestation-model.md)). Storage layout, events and error codes are documented in `src/lib.rs`.

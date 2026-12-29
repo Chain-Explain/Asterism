@@ -14,6 +14,7 @@ import {
 import { parseClassList } from "./class-list";
 import { config } from "./config";
 import { explainContractError } from "./errors";
+import { TransactionFailed, retryFailed } from "./retry";
 
 const alice = StrKey.encodeEd25519PublicKey(new Uint8Array(32).fill(1));
 const bob = StrKey.encodeEd25519PublicKey(new Uint8Array(32).fill(2));
@@ -126,4 +127,25 @@ test("contract errors become sentences", () => {
   expect(explainContractError(config.payoutsId, raw(8))).toMatch(/already been paid/);
   expect(explainContractError(config.registryId, raw(8))).toMatch(/not in that batch/);
   expect(explainContractError(config.payoutsId, "boom")).toMatch(/boom/);
+});
+
+test("a transaction rejected on chain is prepared again, other errors are not", async () => {
+  const failing = (error: Error, times: number) => {
+    let calls = 0;
+    const attempt = async () => {
+      if (++calls <= times) throw error;
+      return calls;
+    };
+    return { attempt, calls: () => calls };
+  };
+
+  expect(await retryFailed(failing(new TransactionFailed("clash"), 2).attempt, 3, 0)).toBe(3);
+
+  const always = failing(new TransactionFailed("clash"), 99);
+  await expect(retryFailed(always.attempt, 3, 0)).rejects.toThrow("clash");
+  expect(always.calls()).toBe(3);
+
+  const refused = failing(new Error("already paid"), 99);
+  await expect(retryFailed(refused.attempt, 3, 0)).rejects.toThrow("already paid");
+  expect(refused.calls()).toBe(1);
 });
