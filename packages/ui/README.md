@@ -1,5 +1,7 @@
 # @asterism/ui
 
+> **Not started.** This folder is a placeholder; the text below describes the plan.
+
 Shared React component library for Asterism web applications.
 
 Belongs to Phase 1 of the Asterism roadmap; see [ROADMAP.md](../../ROADMAP.md).

@@ -10,6 +10,4 @@ extend-exclude = [
   "Cargo.lock",
   "pnpm-lock.yaml",
   "*.json",
-  # "abd" is deliberate test data: a string that is not an anagram of "abc".
-  "sandbox/lab/test/081-is-anagram.test.ts",
 ]

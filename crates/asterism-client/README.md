@@ -1,5 +1,7 @@
 # asterism-client
 
+> **Not started.** This folder is a placeholder; the text below describes the plan.
+
 Rust client crate for interacting with the Asterism Soroban contracts.
 
 Belongs to Phase 1 of the Asterism roadmap; see [ROADMAP.md](../../ROADMAP.md).

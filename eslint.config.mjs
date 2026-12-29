@@ -8,7 +8,6 @@ export default [
       "**/node_modules/**",
       "**/.next/**",
       "**/next-env.d.ts",
-      "sandbox/**",
       "infra/**",
     ],
   },
