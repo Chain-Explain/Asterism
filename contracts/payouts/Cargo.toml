@@ -1,0 +1,26 @@
+[package]
+name = "payouts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Soroban contract that pays stipends to holders of valid batch certificates."
+rust-version = "1.96.0"
+keywords = ["stellar", "soroban", "payouts", "credentials", "contract"]
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+asterism-types = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+# Tests register a real registry. The contract itself talks to the registry
+# only through the generated client and does not link its code.
+attestation-registry = { path = "../attestation-registry" }
+
+[lints]
+workspace = true

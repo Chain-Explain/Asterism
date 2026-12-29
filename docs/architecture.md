@@ -10,14 +10,14 @@ Issuers/Apps --> contracts (Soroban) --> events --> indexer (Rust) --> Postgres 
                                           GitHub App (webhooks) ----------+   (Phase 2)
 ```
 
-| Layer     | Location                | Role                                                                                                                                                      | Status (Phase 0)                                                          |
-| --------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Contracts | `contracts/`            | Soroban smart contracts. `attestation-registry` stores schemas and attestations and emits an event per change.                                            | Registry and `credentials` implemented; other contracts are later phases. |
-| Types     | `crates/asterism-types` | Shared `no_std` types (schema, attestation, errors) used by contracts and services.                                                                       | Implemented                                                               |
-| Indexer   | `services/indexer`      | Reads registry events from the Stellar RPC and persists them in Postgres. The RPC keeps only a limited window of events, so this is the permanent record. | Ingestion, resume and backfill implemented                                |
-| API       | `services/api`          | Prepares credential issuance and verifies credentials from indexed data (see [api.md](api.md)).                                                           | Issuance and verification endpoints (Phase 1)                             |
-| SDK       | `packages/sdk`          | TypeScript client for apps.                                                                                                                               | Scaffold only                                                             |
-| Web apps  | `apps/`                 | Next.js frontends per module and the docs site.                                                                                                           | Placeholders                                                              |
+| Layer     | Location                | Role                                                                                                                                                      | Status (Phase 0)                                                                     |
+| --------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Contracts | `contracts/`            | Soroban smart contracts. `attestation-registry` stores schemas and attestations and emits an event per change.                                            | Registry, `credentials` and `payouts` implemented; other contracts are later phases. |
+| Types     | `crates/asterism-types` | Shared `no_std` types (schema, attestation, errors) used by contracts and services.                                                                       | Implemented                                                                          |
+| Indexer   | `services/indexer`      | Reads registry events from the Stellar RPC and persists them in Postgres. The RPC keeps only a limited window of events, so this is the permanent record. | Ingestion, resume and backfill implemented                                           |
+| API       | `services/api`          | Prepares credential issuance and verifies credentials from indexed data (see [api.md](api.md)).                                                           | Issuance and verification endpoints (Phase 1)                                        |
+| SDK       | `packages/sdk`          | TypeScript client for apps.                                                                                                                               | Scaffold only                                                                        |
+| Web apps  | `apps/`                 | Next.js frontends per module and the docs site.                                                                                                           | Placeholders                                                                         |
 
 On-chain, the registry stores only commitments (hashes), never payloads. The data model is in [RFC 0001](rfcs/0001-attestation-model.md); storage lifetime is in [RFC 0002](rfcs/0002-state-archival-and-ttl.md).
 
@@ -30,13 +30,13 @@ An attestation is a statement made by an issuer about a subject under a register
 Each module depends only on the shared attestation layer, never on another module. Every module must be usable and releasable on its own.
 
 ```
-credentials ---+
+credentials ---+                            +-- payouts   (pays holders of valid batch certificates)
                +--> attestation-registry <--+-- funding   (reads attestations for Sybil resistance)
 reputation ----+                            +-- governance (reads attestations for voting eligibility/weight)
 ```
 
 - **Credentials** and **reputation** _produce_ attestations.
-- **Funding** and **governance** _consume_ attestations.
+- **Payouts**, **funding** and **governance** _consume_ attestations.
 
 For example, funding may read a reputation attestation, but it does so through the registry, not by calling the reputation module.
 

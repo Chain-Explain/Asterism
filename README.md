@@ -2,10 +2,10 @@
 
 An open-source public-goods stack on the **Stellar network** (Soroban smart contracts, Rust), built around one shared **attestation registry**.
 
-> **Status: Phase 0 (Foundation). Testnet only. Unaudited.**
-> Nothing here is audited. Modules that hold or move funds (funding, governance) must not be used with real value.
+> **Status: in development. Testnet only. Unaudited.**
+> Nothing here is audited. Modules that hold or move funds (payouts, funding, governance) must not be used with real value.
 
-Phase 0 builds the shared foundation: the attestation registry contract, the Postgres-backed event indexer, deployment tooling and docs. The four modules below are not started; each begins only after the previous phase is released. See [ROADMAP.md](ROADMAP.md).
+Working today: the attestation registry, the `credentials` contract, the [`payouts`](contracts/payouts/README.md) contract (a certificate that pays its holder), the event indexer, the credentials API, the TypeScript SDK and an issuer/verifier web app. Not started: reputation, quadratic funding and governance; the contributor profile and DAO pages are mock-ups with made-up data. See [ROADMAP.md](ROADMAP.md).
 
 ![CI Rust](https://img.shields.io/badge/ci--rust-pending-lightgrey) ![CI TS](https://img.shields.io/badge/ci--ts-pending-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
